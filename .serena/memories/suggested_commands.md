@@ -1,0 +1,7 @@
+- `npm install` / `bun install` – install dependencies.
+- `npm run dev` – start Raycast development mode (`ray develop`).
+- `npm run lint` – run Raycast lint checks.
+- `npm run fix-lint` – auto-fix lint issues.
+- `npm run build` – build the extension bundle.
+- `npm run publish` – publish to Raycast Store (requires setup).
+- `ray <command>` – Raycast CLI helpers available when installed (e.g., `ray develop`).

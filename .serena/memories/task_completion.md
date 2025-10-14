@@ -1,0 +1,4 @@
+- Ensure forms compile (`npm run build`) and pass linting (`npm run lint`) before finalizing changes.
+- Manually test the Raycast command via `npm run dev` + Raycast to confirm UX flows and filesystem interactions.
+- Update README or manifest metadata when adding notable features or preferences.
+- Verify Obsidian file paths/permissions when modifying capture logic.
