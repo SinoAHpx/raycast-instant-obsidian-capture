@@ -30,7 +30,6 @@ export default function Command() {
   const [loadError, setLoadError] = useState<string>();
   const [tagSuggestions, setTagSuggestions] = useState<string[]>([]);
   const [isLoadingTags, setIsLoadingTags] = useState(false);
-  const [tagSearchText, setTagSearchText] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   const refreshVaultTags = useCallback(async (vaultId: string) => {
@@ -39,7 +38,6 @@ export default function Command() {
       const tags = await collectVaultTags(vaultId);
       setTagSuggestions(deduplicateTags(tags));
       setSelectedTags([]);
-      setTagSearchText("");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unable to load tags";
       await showToast({
@@ -202,10 +200,17 @@ export default function Command() {
 
       await fs.writeFile(noteFilePath, `${sections.join("\n\n")}\n`, "utf8");
 
+      const relativeNotePath = path.relative(vault.path, noteFilePath).replace(/\\/g, "/");
+      const relativeWithoutExtension = relativeNotePath.replace(/\.md$/i, "");
+
       try {
-        await open(buildObsidianUri(noteFilePath));
+        await open(buildAdvancedObsidianUri(vault.name, relativeWithoutExtension));
       } catch {
-        // Ignore failures opening Obsidian, the note is already written.
+        try {
+          await open(buildObsidianUri(noteFilePath));
+        } catch {
+          // Ignore failures opening Obsidian, the note is already written.
+        }
       }
 
       await showToast({
@@ -272,12 +277,7 @@ export default function Command() {
           setSelectedTags(updated);
           setTagSuggestions((prev) => deduplicateTags([...prev, ...updated]));
         }}
-        onSearchTextChange={setTagSearchText}
       >
-        {tagSearchText.trim().length > 0 &&
-          !tagSuggestions.some((tag) => tag.toLowerCase() === tagSearchText.trim().toLowerCase()) && (
-            <Form.TagPicker.Item value={tagSearchText.trim()} title={tagSearchText.trim()} />
-          )}
         {tagSuggestions.map((tag) => (
           <Form.TagPicker.Item key={tag} value={tag} title={tag} />
         ))}
@@ -382,6 +382,16 @@ function expandHome(inputPath: string): string {
 
 function getObsidianConfigDirectory(): string {
   return path.dirname(path.join(os.homedir(), OBSIDIAN_CONFIG_RELATIVE_PATH));
+}
+
+function buildAdvancedObsidianUri(vaultName: string | undefined, relativeNotePath: string): string {
+  const params = new URLSearchParams();
+  if (vaultName?.trim()) {
+    params.set("vault", vaultName.trim());
+  }
+  params.set("filepath", relativeNotePath);
+  params.set("openmode", "new");
+  return `obsidian://adv-uri?${params.toString()}`;
 }
 
 function buildObsidianUri(notePath: string): string {
