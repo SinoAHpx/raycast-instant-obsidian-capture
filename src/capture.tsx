@@ -201,13 +201,12 @@ export default function Command() {
       await fs.writeFile(noteFilePath, `${sections.join("\n\n")}\n`, "utf8");
 
       const relativeNotePath = path.relative(vault.path, noteFilePath).replace(/\\/g, "/");
-      const relativeWithoutExtension = relativeNotePath.replace(/\.md$/i, "");
 
-      try {
-        await open(buildAdvancedObsidianUri(vault.name, relativeWithoutExtension));
-      } catch {
+      const vaultUri = vault.name?.trim() ? buildObsidianVaultFileUri(vault.name, relativeNotePath) : null;
+
+      if (vaultUri) {
         try {
-          await open(buildObsidianUri(noteFilePath));
+          await open(vaultUri);
         } catch {
           // Ignore failures opening Obsidian, the note is already written.
         }
@@ -384,18 +383,13 @@ function getObsidianConfigDirectory(): string {
   return path.dirname(path.join(os.homedir(), OBSIDIAN_CONFIG_RELATIVE_PATH));
 }
 
-function buildAdvancedObsidianUri(vaultName: string | undefined, relativeNotePath: string): string {
+function buildObsidianVaultFileUri(vaultName: string | undefined, relativeNotePath: string): string {
   const params = new URLSearchParams();
   if (vaultName?.trim()) {
     params.set("vault", vaultName.trim());
   }
-  params.set("filepath", relativeNotePath);
-  params.set("openmode", "new");
-  return `obsidian://adv-uri?${params.toString()}`;
-}
-
-function buildObsidianUri(notePath: string): string {
-  return `obsidian://open?path=${encodeURIComponent(notePath)}`;
+  params.set("file", relativeNotePath.slice(0, -3));
+  return `obsidian://open?${params.toString()}`;
 }
 
 function deduplicateTags(tags: string[]): string[] {

@@ -9,8 +9,6 @@ Capture a thought into Obsidian without leaving Raycast. The command lets you:
 - Automatically create the Markdown file with YAML frontmatter (`summary`, `tags`, `created`).
 - Jump straight to the captured note inside Obsidian when the file is written.
 
-> **Heads up:** Opening the note after capture uses the [Obsidian Advanced URI](https://github.com/Vinzent03/obsidian-advanced-uri) community plugin. Make sure it is installed and enabled in Obsidian. If the plugin is unavailable, the command falls back to the standard `obsidian://open` URL scheme.
-
 ## Usage
 
 1. Launch the `Capture` command from Raycast.
