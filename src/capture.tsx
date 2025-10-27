@@ -384,12 +384,16 @@ function getObsidianConfigDirectory(): string {
 }
 
 function buildObsidianVaultFileUri(vaultName: string | undefined, relativeNotePath: string): string {
-  const params = new URLSearchParams();
-  if (vaultName?.trim()) {
-    params.set("vault", vaultName.trim());
+  const vault = vaultName?.trim();
+  const file = relativeNotePath.slice(0, -3);
+
+  const params: string[] = [];
+  if (vault) {
+    params.push(`vault=${encodeURIComponent(vault)}`);
   }
-  params.set("file", relativeNotePath.slice(0, -3));
-  return `obsidian://open?${params.toString()}`;
+  params.push(`file=${encodeURIComponent(file)}`);
+
+  return `obsidian://open?${params.join("&")}`;
 }
 
 function deduplicateTags(tags: string[]): string[] {
